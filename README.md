@@ -126,6 +126,12 @@
 
 ## 빌드 / 설치
 
+**최신 APK 바로 받기 (로그인 필요 없음):**
+https://github.com/rotmast-alt/Keyboard/releases/download/latest/swipe-hangul.apk
+
+커밋이 올라갈 때마다 GitHub Actions가 새로 빌드해서 같은 링크를 최신 APK로 바꿔 둡니다.
+
+
 Android Studio로 열거나:
 
 ```bash

@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +25,17 @@ jobs:
         with:
           name: swipe-hangul-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      # 로그인 없이 바로 받을 수 있는 고정 링크:
+      # https://github.com/<owner>/<repo>/releases/download/latest/swipe-hangul.apk
+      - name: Publish APK to the "latest" release
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk swipe-hangul.apk
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --target "$GITHUB_SHA" --prerelease \
+              --title "최신 APK" --notes "자동 빌드"
+          fi
+          gh release upload latest swipe-hangul.apk --clobber
+          gh release edit latest --notes "자동 빌드 · 커밋 ${GITHUB_SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')"
