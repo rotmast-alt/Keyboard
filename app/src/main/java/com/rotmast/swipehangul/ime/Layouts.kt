@@ -14,7 +14,7 @@ import com.rotmast.swipehangul.gesture.Direction.W
 enum class KeyKind {
     CONSONANT, CHAR, BACKSPACE, ENTER, SPACE, REPEAT, VOWEL_PAD, NUM_PAD,
     TO_NUMBERS, TO_SYMBOLS, LANG, TO_LETTERS, SETTINGS, PAGE, SHIFT, SPACER,
-    SELECT_ALL, CUT, PASTE, UNDO, JAMO, CURSOR_LEFT, CURSOR_RIGHT, TO_HANGUL, TO_ENGLISH,
+    SELECT_ALL, CUT, PASTE, UNDO, JAMO, CURSOR_LEFT, CURSOR_RIGHT, TO_HANGUL, TO_ENGLISH, TO_QWERTY_SYMBOLS,
 }
 
 /**
@@ -31,7 +31,8 @@ class Key(
 }
 
 /** HANGUL = 스와이프 한글, HANGUL_QWERTY = 한글 쿼티(두벌식) */
-enum class Mode { HANGUL, HANGUL_QWERTY, ENGLISH, NUMBERS, SYMBOLS }
+/** QWERTY_SYMBOLS = 쿼티 모양의 기호 자판 */
+enum class Mode { HANGUL, HANGUL_QWERTY, ENGLISH, NUMBERS, SYMBOLS, QWERTY_SYMBOLS }
 
 /**
  * 오른손 엄지 기준으로 배치한다.
@@ -117,12 +118,43 @@ object Layouts {
     /** 쿼티 자판 아래 줄 (영문·한글 쿼티 공통). 한/영을 오른쪽으로 밀면 스와이프 한글 */
     private fun qwertyBottom() = listOf(
         Key(KeyKind.LANG, "한/영", weight = 1.5f),
-        Key(KeyKind.TO_NUMBERS, "123", weight = 1.2f),
+        Key(KeyKind.TO_QWERTY_SYMBOLS, "기호", weight = 1.2f),
         t(","),
         space(4f),
         period,
         Key(KeyKind.ENTER, weight = 1.5f),
     )
+
+    /** 쿼티 기호 자판: 글자 3줄(10·9·7칸) 자리에 들어가는 기호 묶음 */
+    val QWERTY_SYMBOL_PAGES = listOf(
+        listOf("!@#$%^&*()", "-_=+/\\|:;", "'\",.?~`"),
+        listOf("[]{}<>₩€£¥", "·…※°♡♥☆★♪", "→←↑↓○●◎"),
+        listOf("§¶±×÷≠≤≥∞√", "□■△▲▽▼◇◆♤", "♠♧♣「」『』"),
+    )
+
+    /**
+     * 쿼티 기호 자판 (영문·한글 쿼티의 '기호' 키). 쿼티와 같은 모양에서 글자 자리만 기호로 바뀐다.
+     * '기호' 키(쪽 번호 표시)를 다시 누르면 다음 기호 묶음, 한/영 자리의 ABC·한글로 돌아간다.
+     */
+    fun qwertySymbols(page: Int): List<List<Key>> {
+        val (r1, r2, r3) = QWERTY_SYMBOL_PAGES[page]
+        val pager = Key(KeyKind.PAGE, "${page + 1}/${QWERTY_SYMBOL_PAGES.size}", text = "기호", weight = 1.2f)
+        return listOf(
+            chars("1234567890"),
+            chars(r1),
+            listOf(Key(KeyKind.SPACER, weight = 0.5f)) + chars(r2) + Key(KeyKind.SPACER, weight = 0.5f),
+            listOf(Key(KeyKind.PAGE, "${page + 1}/${QWERTY_SYMBOL_PAGES.size}", weight = 1.5f)) + chars(r3) +
+                Key(KeyKind.BACKSPACE, weight = 1.5f),
+            listOf(
+                Key(KeyKind.TO_LETTERS, weight = 1.5f),
+                pager,
+                t(","),
+                space(4f),
+                period,
+                Key(KeyKind.ENTER, weight = 1.5f),
+            ),
+        )
+    }
 
     private fun jamo(s: String) = s.map { Key(KeyKind.JAMO, it.toString()) }
 

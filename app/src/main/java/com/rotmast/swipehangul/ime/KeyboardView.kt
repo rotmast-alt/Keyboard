@@ -185,6 +185,7 @@ class KeyboardView(context: Context) : View(context) {
             Mode.HANGUL -> Layouts.hangul(fiveRows)
             Mode.ENGLISH -> Layouts.english()
             Mode.HANGUL_QWERTY -> Layouts.hangulQwerty()
+            Mode.QWERTY_SYMBOLS -> Layouts.qwertySymbols(symbolPage)
             Mode.NUMBERS -> Layouts.numbers()
             Mode.SYMBOLS -> Layouts.symbols(symbolPage)
         }
@@ -381,7 +382,7 @@ class KeyboardView(context: Context) : View(context) {
                 if (key.kind == KeyKind.PAGE) {
                     labelPaint.textSize = dp(14f)
                     val gap = labelPaint.textSize * 0.6f
-                    drawCenteredText(canvas, "넘기기", r.centerX(), r.centerY() - gap, labelPaint)
+                    drawCenteredText(canvas, if (key.text != key.label) key.text else "넘기기", r.centerX(), r.centerY() - gap, labelPaint)
                     labelPaint.color = colorHint
                     drawCenteredText(canvas, label, r.centerX(), r.centerY() + gap, labelPaint)
                 } else if (label.length >= 4 && ' ' !in label) {
@@ -721,6 +722,7 @@ class KeyboardView(context: Context) : View(context) {
             KeyKind.ENTER -> l.onEnter()
             KeyKind.TO_NUMBERS -> switchTo(if (mode == Mode.NUMBERS) lastLetterMode else Mode.NUMBERS)
             KeyKind.TO_SYMBOLS -> switchTo(Mode.SYMBOLS)
+            KeyKind.TO_QWERTY_SYMBOLS -> switchTo(Mode.QWERTY_SYMBOLS)
             // 한/영: 스와이프 한글 → 영문 쿼티 → 한글 쿼티 → 영문 쿼티 …
             // 쿼티에서 한/영을 오른쪽으로 밀면 스와이프 한글
             KeyKind.LANG -> switchTo(
@@ -757,7 +759,8 @@ class KeyboardView(context: Context) : View(context) {
                 if (n > 0) l.onRepeatChar(n) else if (!p.repeating) fireRepeatable(key)
             }
             KeyKind.PAGE -> {
-                symbolPage = (symbolPage + 1) % Layouts.SYMBOL_PAGES.size
+                val pages = if (mode == Mode.QWERTY_SYMBOLS) Layouts.QWERTY_SYMBOL_PAGES.size else Layouts.SYMBOL_PAGES.size
+                symbolPage = (symbolPage + 1) % pages
                 rebuild()
             }
             KeyKind.SPACER -> Unit
