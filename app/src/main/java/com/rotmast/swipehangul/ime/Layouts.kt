@@ -134,21 +134,21 @@ object Layouts {
 
     /**
      * 쿼티 기호 자판 (영문·한글 쿼티의 '기호' 키). 쿼티와 같은 모양에서 글자 자리만 기호로 바뀐다.
-     * '기호' 키(쪽 번호 표시)를 다시 누르면 다음 기호 묶음, 한/영 자리의 ABC·한글로 돌아간다.
+     * ⇧ 자리의 넘기기(쪽 번호 표시)로 다음 기호 묶음, 기호 키 자리는 123(숫자 자판),
+     * 한/영 자리의 ABC·한글로 돌아간다.
      */
     fun qwertySymbols(page: Int): List<List<Key>> {
         val (r1, r2, r3) = QWERTY_SYMBOL_PAGES[page]
-        val pager = Key(KeyKind.PAGE, "${page + 1}/${QWERTY_SYMBOL_PAGES.size}", text = "기호", weight = 1.2f)
         return listOf(
             chars("1234567890"),
             chars(r1),
             listOf(Key(KeyKind.SPACER, weight = 0.5f)) + chars(r2) + Key(KeyKind.SPACER, weight = 0.5f),
-            // ⇧ 자리는 기호 자판에서 쓸 일이 없으므로 숫자 자판(123)으로
-            listOf(Key(KeyKind.TO_NUMBERS, "123", weight = 1.5f)) + chars(r3) +
+            // ⇧ 자리는 기호 자판에서 쓸 일이 없으므로 다음 기호 묶음 넘기기
+            listOf(Key(KeyKind.PAGE, "${page + 1}/${QWERTY_SYMBOL_PAGES.size}", weight = 1.5f)) + chars(r3) +
                 Key(KeyKind.BACKSPACE, weight = 1.5f),
             listOf(
                 Key(KeyKind.TO_LETTERS, weight = 1.5f),
-                pager,
+                Key(KeyKind.TO_NUMBERS, "123", weight = 1.2f),
                 t(","),
                 space(4f),
                 period,
