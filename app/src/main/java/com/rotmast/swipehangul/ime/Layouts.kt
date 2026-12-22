@@ -143,7 +143,8 @@ object Layouts {
             chars("1234567890"),
             chars(r1),
             listOf(Key(KeyKind.SPACER, weight = 0.5f)) + chars(r2) + Key(KeyKind.SPACER, weight = 0.5f),
-            listOf(Key(KeyKind.PAGE, "${page + 1}/${QWERTY_SYMBOL_PAGES.size}", weight = 1.5f)) + chars(r3) +
+            // ⇧ 자리는 기호 자판에서 쓸 일이 없으므로 숫자 자판(123)으로
+            listOf(Key(KeyKind.TO_NUMBERS, "123", weight = 1.5f)) + chars(r3) +
                 Key(KeyKind.BACKSPACE, weight = 1.5f),
             listOf(
                 Key(KeyKind.TO_LETTERS, weight = 1.5f),
